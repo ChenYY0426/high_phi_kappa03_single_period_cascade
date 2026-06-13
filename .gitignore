@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.mph
+*.mphbin
+*.java
+*.class
+*.mphtxt
+*.m
+*.bak
+*.tmp
+mesh/
+cache/
+*.log
+!high_phi_kappa03_single_period_cascade/logs/high_phi_kappa03_quick_test.log
