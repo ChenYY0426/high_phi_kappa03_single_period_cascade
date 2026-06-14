@@ -1,14 +1,15 @@
 param(
     [string]$Python = "",
     [string]$JavaHome = "C:\Program Files (x86)\Android\openjdk\jdk-17.0.8.101-hotspot",
-    [int]$Cores = 6,
+    [int]$Cores = 16,
     [string]$Mesh = "medium",
-    [switch]$Resume
+    [switch]$Resume,
+    [switch]$SkipComsol
 )
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$Script = Join-Path $RepoRoot "high_phi_kappa03_single_period_cascade\scripts\run_high_phi_kappa03_quick_test.py"
+$Script = Join-Path $RepoRoot "high_phi_kappa03_single_period_cascade\scripts\run_high_phi_kappa1_spectrum.py"
 
 if ($JavaHome -and (Test-Path $JavaHome)) {
     $env:JAVA_HOME = $JavaHome
@@ -28,8 +29,11 @@ $Args = @($Script, "--cores", "$Cores", "--mesh", $Mesh)
 if ($Resume) {
     $Args += "--resume"
 }
+if ($SkipComsol) {
+    $Args += "--skip-comsol"
+}
 
-Write-Host "Running high-Phi kappa=0.3 quick test"
+Write-Host "Running high-Phi kappa=1 spectrum and cascade"
 Write-Host "Python: $Python"
 Write-Host "Script: $Script"
 Write-Host "Cores:  $Cores"

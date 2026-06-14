@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""High-Phi kappa=0.3 one-period Jones S-matrix quick test and cascade."""
+"""High-Phi kappa=1 one-period Jones S-matrix spectrum and cascade."""
 
 from __future__ import annotations
 
@@ -34,12 +34,12 @@ import comsol_discrete_chiral_grating_sparams as single  # noqa: E402
 import comsol_single_period_full_jones_smatrix as full  # noqa: E402
 
 
-LAMBDA_LIST = [1.018, 1.064]
-N_LIST = [1, 50, 100, 200, 400]
+LAMBDA_LIST = [float(x) for x in np.linspace(1.05, 1.25, 21)]
+N_LIST = [1, 10, 50, 100, 200, 400]
 RADIUS_UM = 0.02
 EPSILON_P = 2.56
 MU_P = 1.0
-KAPPA_P = 0.3
+KAPPA_P = 1.0
 N_WATER = 1.33
 LX_UM = 0.30
 LY_UM = 0.30
@@ -58,18 +58,18 @@ LOG_DIR = WORK_ROOT / "logs"
 PACKAGE_DIR = WORK_ROOT / "package"
 
 OLD_PARTICLES = PROJECT_ROOT / "single_period_cascade_full_jones" / "outputs" / "single_period_full_jones_smatrix" / "selected_particles_unitcell.csv"
-NEW_PARTICLES_CSV = PARTICLE_DIR / "high_phi_kappa03_particles.csv"
-PHI_PROFILE_CSV = PARTICLE_DIR / "high_phi_kappa03_phi_z_profile.csv"
-PHI_PROFILE_PNG = FIG_DIR / "high_phi_kappa03_phi_z_profile.png"
-SMATRIX_CSV = SINGLE_DIR / "high_phi_kappa03_single_period_full_jones_smatrix.csv"
-PASSIVITY_CSV = DIAG_DIR / "high_phi_kappa03_passivity_audit.csv"
-CASCADE_CSV = CASCADE_DIR / "high_phi_kappa03_cascade_spectra.csv"
-CASCADE_COMPLEX_CSV = CASCADE_DIR / "high_phi_kappa03_cascade_full_complex_smatrix.csv"
-REPORT_MD = WORK_ROOT / "outputs" / "HIGH_PHI_KAPPA03_CASCADE_REPORT.md"
+NEW_PARTICLES_CSV = PARTICLE_DIR / "high_phi_kappa1_particles.csv"
+PHI_PROFILE_CSV = PARTICLE_DIR / "high_phi_kappa1_phi_z_profile.csv"
+PHI_PROFILE_PNG = FIG_DIR / "high_phi_kappa1_phi_z_profile.png"
+SMATRIX_CSV = SINGLE_DIR / "high_phi_kappa1_single_period_full_jones_smatrix_1p05_1p25.csv"
+PASSIVITY_CSV = DIAG_DIR / "high_phi_kappa1_passivity_audit_1p05_1p25.csv"
+CASCADE_CSV = CASCADE_DIR / "high_phi_kappa1_cascade_spectra_N1_10_50_100_200_400_1p05_1p25.csv"
+CASCADE_COMPLEX_CSV = CASCADE_DIR / "high_phi_kappa1_cascade_full_complex_smatrix_N1_10_50_100_200_400_1p05_1p25.csv"
+REPORT_MD = WORK_ROOT / "outputs" / "HIGH_PHI_KAPPA1_CASCADE_REPORT.md"
 WARNINGS_MD = WORK_ROOT / "outputs" / "WARNINGS.md"
 METADATA_JSON = WORK_ROOT / "outputs" / "metadata.json"
-LOG_PATH = LOG_DIR / "high_phi_kappa03_quick_test.log"
-ZIP_PATH = PACKAGE_DIR / "high_phi_kappa03_single_period_cascade_lite.zip"
+LOG_PATH = LOG_DIR / "high_phi_kappa1_spectrum.log"
+ZIP_PATH = PACKAGE_DIR / "high_phi_kappa1_single_period_cascade_lite.zip"
 
 BLOCKS = ("S11", "S21", "S12", "S22")
 ELEMENTS = ("LL", "RL", "LR", "RR")
@@ -436,7 +436,7 @@ def run_comsol_quick_test(pts: np.ndarray, args: argparse.Namespace, warnings_li
     client = single.start_comsol(args.version, args.cores)
     model = None
     try:
-        log("Building COMSOL model for high-Phi kappa=0.3 structure")
+        log("Building COMSOL model for high-Phi kappa=1 structure")
         model, selection_entities = single.build_model(
             client,
             pts,
@@ -711,7 +711,7 @@ def plot_quick(summary: list[dict[str, object]]) -> list[Path]:
     axes[1, 0].set_xlabel("N")
     axes[1, 1].set_xlabel("N")
     fig.tight_layout()
-    path = FIG_DIR / "R_T_CD_vs_N_quick_test.png"
+    path = FIG_DIR / "R_T_CD_vs_N_spectrum.png"
     fig.savefig(path, dpi=180)
     plt.close(fig)
     paths.append(path)
@@ -729,7 +729,7 @@ def plot_quick(summary: list[dict[str, object]]) -> list[Path]:
     ax.grid(True, alpha=0.3)
     ax.legend(fontsize=8)
     fig.tight_layout()
-    path = FIG_DIR / "energy_balance_vs_N_quick_test.png"
+    path = FIG_DIR / "energy_balance_vs_N_spectrum.png"
     fig.savefig(path, dpi=180)
     plt.close(fig)
     paths.append(path)
@@ -764,7 +764,7 @@ def write_report(
     max_energy_err = max((float(r["max_abs_energy_error"]) for r in passivity), default=float("nan"))
     max_reflection = max((max(float(r["R_L"]), float(r["R_R"])) for r in cascade), default=float("nan"))
     with REPORT_MD.open("w", encoding="utf-8") as handle:
-        handle.write("# High-Phi kappa=0.3 Single-Period Cascade Report\n\n")
+        handle.write("# High-Phi kappa=1 Single-Period Cascade Report\n\n")
         handle.write("## Structure\n\n")
         handle.write(f"- Target Phi_avg: `{TARGET_PHI}`\n")
         handle.write(f"- Actual particle count: `{structure_meta.get('actual_particle_count')}`\n")
@@ -866,8 +866,8 @@ def make_zip(warnings_list: list[str]) -> list[str]:
         CASCADE_CSV,
         CASCADE_COMPLEX_CSV,
         PHI_PROFILE_PNG,
-        FIG_DIR / "R_T_CD_vs_N_quick_test.png",
-        FIG_DIR / "energy_balance_vs_N_quick_test.png",
+        FIG_DIR / "R_T_CD_vs_N_spectrum.png",
+        FIG_DIR / "energy_balance_vs_N_spectrum.png",
         REPORT_MD,
         WARNINGS_MD,
         METADATA_JSON,

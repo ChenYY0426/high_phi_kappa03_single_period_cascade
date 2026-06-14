@@ -1,75 +1,64 @@
-# High-Phi kappa=0.3 Single-Period Cascade
+# High-Phi kappa=1 Single-Period Cascade
 
-This repository is a portable, minimal COMSOL/Python project for the generated high-volume-fraction sample:
+This repository is a portable COMSOL/Python project for a generated high-volume-fraction chiral-sphere unit cell:
 
-- `Phi_avg ≈ 0.20`
-- `kappa_p = 0.3`
+- `Phi_avg ~= 0.20`
+- `kappa_p = 1.0`
 - `Lx = Ly = 0.30 um`
 - `period_z = 0.425 um`
 - `sphere_radius = 0.02 um`
-- water background
-- generated particle count: `228`
+- water background, `n = 1.33`
 
-It keeps the original project layout expected by the scripts:
+## What This Program Does
 
-- `scripts/comsol_discrete_chiral_grating_sparams.py`
-- `single_period_cascade_full_jones/scripts/comsol_single_period_full_jones_smatrix.py`
-- `single_period_cascade_full_jones/outputs/single_period_full_jones_smatrix/selected_particles_unitcell.csv`
-- `high_phi_kappa03_single_period_cascade/scripts/run_high_phi_kappa03_quick_test.py`
+The program generates a one-period high-Phi chiral-sphere structure, uses COMSOL to compute the full two-port Jones S-matrix for that single period, then cascades the single-period S-matrix with the Redheffer star product to estimate multi-period reflection and transmission spectra.
 
-## What It Runs
-
-The main script builds the generated high-Phi one-period chiral-sphere geometry, computes the full two-port lab-frame circular Jones S matrix at:
+The default scan is:
 
 ```text
-lambda_um = [1.018, 1.064]
+lambda_um = 1.05 ... 1.25, 21 equally spaced points
+N = [1, 10, 50, 100, 200, 400]
 ```
 
-and cascades it with Redheffer star product for:
-
-```text
-N = [1, 50, 100, 200, 400]
-```
-
-The circular basis is:
+The circular basis is the fixed lab-frame basis:
 
 ```text
 L = (x + i y)/sqrt(2)
 R = (x - i y)/sqrt(2)
 ```
 
-Reflection labels are not helicity-flipped.
+Reflection labels are not helicity-flipped for the reflected propagation direction. Interpret `R_L` and `R_R` as lab-frame circular-basis results unless you explicitly transform to a propagation-direction helicity basis.
 
 ## Run On Another Windows Machine
 
-Recommended command:
+Recommended 16-core command:
 
 ```powershell
-git clone https://github.com/ChenYY0426/high_phi_kappa03_single_period_cascade.git; cd high_phi_kappa03_single_period_cascade; powershell -ExecutionPolicy Bypass -File .\run_high_phi_kappa03.ps1 -Cores 6 -Mesh medium
+git clone https://github.com/ChenYY0426/high_phi_kappa03_single_period_cascade.git; cd high_phi_kappa03_single_period_cascade; powershell -ExecutionPolicy Bypass -File .\run_high_phi_kappa1.ps1 -Cores 16 -Mesh medium -Resume
 ```
 
 If the COMSOL Python environment is not at the default path, pass it explicitly:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\run_high_phi_kappa03.ps1 -Python "E:\path\to\python.exe" -Cores 6 -Mesh medium
+powershell -ExecutionPolicy Bypass -File .\run_high_phi_kappa1.ps1 -Python "E:\path\to\python.exe" -Cores 16 -Mesh medium -Resume
 ```
 
-To continue an interrupted run without deleting existing S-matrix rows:
+For a no-COMSOL packaging/plotting dry run:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\run_high_phi_kappa03.ps1 -Cores 6 -Mesh medium -Resume
+powershell -ExecutionPolicy Bypass -File .\run_high_phi_kappa1.ps1 -SkipComsol
 ```
-
-## Notes
-
-- The earlier `fine` mesh attempt on this high-Phi geometry failed on this machine after a long solve; `medium` completed.
-- The included prior quick-test output is exploratory. The single-period passivity error was about `1e-4`, and N=400 showed artificial gain in the RCP channel.
-- Do not interpret the included N=400 cascade as fully physical without checking `R+T` energy balance.
 
 ## Main Outputs
 
-- `high_phi_kappa03_single_period_cascade/outputs/particles/high_phi_kappa03_particles.csv`
-- `high_phi_kappa03_single_period_cascade/outputs/single_period/high_phi_kappa03_single_period_full_jones_smatrix.csv`
-- `high_phi_kappa03_single_period_cascade/outputs/cascade/high_phi_kappa03_cascade_spectra.csv`
-- `high_phi_kappa03_single_period_cascade/outputs/diagnostics/high_phi_kappa03_passivity_audit.csv`
-- `high_phi_kappa03_single_period_cascade/outputs/HIGH_PHI_KAPPA03_CASCADE_REPORT.md`
+- `high_phi_kappa03_single_period_cascade/outputs/particles/high_phi_kappa1_particles.csv`
+- `high_phi_kappa03_single_period_cascade/outputs/single_period/high_phi_kappa1_single_period_full_jones_smatrix_1p05_1p25.csv`
+- `high_phi_kappa03_single_period_cascade/outputs/cascade/high_phi_kappa1_cascade_spectra_N1_10_50_100_200_400_1p05_1p25.csv`
+- `high_phi_kappa03_single_period_cascade/outputs/diagnostics/high_phi_kappa1_passivity_audit_1p05_1p25.csv`
+- `high_phi_kappa03_single_period_cascade/outputs/HIGH_PHI_KAPPA1_CASCADE_REPORT.md`
+
+## Notes
+
+- This is a cascade workflow, not a direct `N=400` COMSOL solve.
+- Check `energy_balance_L` and `energy_balance_R` before treating large-N spectra as physical.
+- The high-Phi particle structure is regenerated deterministically from the included low-Phi unit-cell particle file.

@@ -11,4 +11,6 @@ __pycache__/
 mesh/
 cache/
 *.log
-!high_phi_kappa03_single_period_cascade/logs/high_phi_kappa03_quick_test.log
+high_phi_kappa03_single_period_cascade/logs/
+high_phi_kappa03_single_period_cascade/outputs/
+high_phi_kappa03_single_period_cascade/package/
